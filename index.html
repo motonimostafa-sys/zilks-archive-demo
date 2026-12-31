@@ -423,9 +423,137 @@ table.recs tbody tr:last-child td{border-bottom:0}
   .det-grid{grid-template-columns:1fr}
   .panel{break-inside:avoid}
 }
+
+/* ================= login ================= */
+.login{
+  position:fixed;inset:0;z-index:300;display:grid;place-items:center;
+  background:radial-gradient(1200px 600px at 70% 10%,#20456f,#0f2236 60%,#0b1826);
+  padding:20px;
+}
+.login[hidden]{display:none}
+.login-card{
+  width:min(420px,100%);background:#fff;border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+}
+.login-top{padding:22px 22px 16px;text-align:center;background:linear-gradient(180deg,#f7fafd,#fff);border-bottom:1px solid var(--line)}
+.login-logo{width:54px;height:54px;border-radius:14px;margin:0 auto 10px;display:grid;place-items:center;background:linear-gradient(180deg,#2f86d8,#1a6fc4);color:#fff;box-shadow:0 8px 20px rgba(26,111,196,.32)}
+.login-top h1{margin:0;font-size:17px}
+.login-top p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.login-body{padding:18px 22px 22px}
+.login-body label{display:block;font-size:12.5px;color:#42505f;margin-bottom:5px}
+.login-body input{
+  width:100%;height:42px;border:1px solid var(--line2);border-radius:9px;padding:0 12px;font-size:14px;margin-bottom:13px;background:#fbfcfe;
+}
+.login-body input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(26,111,196,.12)}
+.login-body .btn{width:100%;height:42px;font-size:14px}
+.login-err{background:var(--danger-soft);color:#a52a25;border:1px solid #f0c4c2;border-radius:8px;padding:8px 11px;font-size:12.5px;margin-bottom:12px}
+.login-demo{margin-top:16px;border-top:1px dashed var(--line2);padding-top:12px}
+.login-demo h4{margin:0 0 7px;font-size:11.5px;color:var(--muted2);font-weight:700}
+.login-demo button{
+  display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:6px;background:#fbfcfe;font-size:12px;text-align:start;
+}
+.login-demo button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.login-demo .who{font-weight:700;color:#22303f}
+.login-demo .cr{color:var(--muted2);font-size:11.5px;direction:ltr}
+.login-foot{padding:10px 22px 16px;text-align:center;font-size:11px;color:var(--muted2);background:#fbfcfe;border-top:1px solid var(--line)}
+
+/* user chip in title bar */
+.tb-user{display:flex;align-items:center;gap:8px;margin-inline-start:auto;margin-inline-end:10px;font-size:12px;color:#3d4a5a}
+.tb-user .un{font-weight:600}
+.tb-user .role{font-size:10.5px;padding:1px 7px;border-radius:20px;background:#eef2f8;color:#5a6a7c}
+.tb-user .role.manager{background:#e8f1fb;color:var(--accent-d)}
+.tb-user .role.clerk{background:#eef7f1;color:#1c6b4c}
+.tb-user button{width:26px;height:26px;border-radius:7px;color:#6d7987;display:grid;place-items:center}
+.tb-user button:hover{background:#eef2f8;color:#c9352f}
+
+/* ================= dashboard ================= */
+.dash{padding:14px 16px 22px}
+.dash-hello{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dash-hello h1{margin:0;font-size:18px}
+.dash-hello .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.dash-search{position:relative;flex:1;min-width:240px;max-width:420px}
+.dash-search input{width:100%;height:38px;border:1px solid var(--line2);border-radius:9px;background:#fff;padding-inline:34px 12px;font-size:13px}
+.dash-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,111,196,.12)}
+.dash-search svg{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);color:var(--muted2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 14px;display:flex;gap:11px;align-items:center}
+.kpi .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:0 0 38px}
+.kpi .ic.g{background:#e9f7f0;color:#12855f}
+.kpi .ic.p{background:#f1ecfd;color:#6b46c1}
+.kpi .ic.o{background:#fdf2e6;color:#b4690e}
+.kpi .num{font-size:19px;font-weight:700;line-height:1.2}
+.kpi .lbl{font-size:11.5px;color:var(--muted)}
+.dash-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px;align-items:start}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.bar-row .bn{width:150px;color:#39485a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .bt{flex:1;height:9px;background:#eef1f6;border-radius:6px;overflow:hidden}
+.bar-row .bt i{display:block;height:100%;background:linear-gradient(90deg,#4a9ae0,#1a6fc4);border-radius:6px}
+.bar-row .bc{width:34px;text-align:end;color:var(--muted);font-variant-numeric:tabular-nums}
+.recent{display:flex;flex-direction:column}
+.recent-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f6;cursor:pointer}
+.recent-item:last-child{border-bottom:0}
+.recent-item:hover .rt{color:var(--accent)}
+.recent-item .ric{width:30px;height:30px;border-radius:8px;background:#eef2f8;display:grid;place-items:center;color:#8c99a8;flex:0 0 30px;overflow:hidden}
+.recent-item .ric img{width:100%;height:100%;object-fit:cover}
+.recent-item .rt{font-size:12.5px;font-weight:600;color:#22303f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-item .rs{font-size:11px;color:var(--muted2)}
+.recent-item .rd{margin-inline-start:auto;font-size:11px;color:var(--muted2);white-space:nowrap}
+.dash-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.role-lock{opacity:.45;cursor:not-allowed}
+
+/* settings users */
+.user-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f6;font-size:13px}
+.user-row:last-child{border-bottom:0}
+.user-row .av{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent-d);display:grid;place-items:center;font-weight:700;font-size:12px}
+.user-row .uinfo{display:flex;flex-direction:column;line-height:1.35}
+.user-row .uinfo span{font-size:11px;color:var(--muted2);direction:ltr}
+.user-row .rtag{margin-inline-start:auto;font-size:11px;padding:2px 9px;border-radius:20px;background:#eef2f8;color:#5a6a7c}
+.user-row .rtag.manager{background:#e8f1fb;color:var(--accent-d)}
+.user-row .rtag.clerk{background:#eef7f1;color:#1c6b4c}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .dash{padding:12px 10px 20px}
+  .dash-hello h1{font-size:16px}
+  .dash-search{max-width:none;min-width:0;flex:1 1 100%}
+  .kpi{padding:11px}
+  .kpi .num{font-size:17px}
+  .bar-row .bn{width:112px;font-size:11.5px}
+  .tb-user{margin-inline-end:0}
+  .tb-user .un{display:none}
+  .login-card{width:100%}
+}
 </style>
 </head>
 <body>
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l1.6 2H19.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-11Z" fill="currentColor"/><path d="M6 11h9M6 14h6" stroke="#1a6fc4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+      <h1>نظام الأرشيف الإلكتروني</h1>
+      <p>زيلكس — تسجيل الدخول</p>
+    </div>
+    <form class="login-body" id="login-form" autocomplete="off">
+      <div class="login-err" id="login-err" hidden></div>
+      <label for="login-user">اسم المستخدم</label>
+      <input id="login-user" autocomplete="username" placeholder="اسم المستخدم">
+      <label for="login-pass">كلمة المرور</label>
+      <input id="login-pass" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+      <button class="btn btn-primary" type="submit">دخول</button>
+      <div class="login-demo">
+        <h4>حسابات التجربة — اضغط للدخول مباشرة</h4>
+        <div id="login-demo"></div>
+      </div>
+    </form>
+    <div class="login-foot">Zilks — نسخة محلية · البيانات تُخزَّن على هذا الجهاز فقط</div>
+  </div>
+</div>
+
 <div class="desk">
   <div class="appwin" id="appwin">
 
@@ -438,6 +566,7 @@ table.recs tbody tr:last-child td{border-bottom:0}
         <span class="tb-text">نظام الأرشيف الإلكتروني</span>
         <span class="tb-brand">زيلكس</span>
       </div>
+      <div class="tb-user" id="tb-user"></div>
       <div class="tb-controls">
         <button class="tb-btn" id="btn-min" title="تصغير" aria-label="تصغير"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M2 5h6" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <button class="tb-btn" id="btn-max" title="تكبير" aria-label="تكبير"><svg viewBox="0 0 10 10" width="10" height="10"><rect x="2" y="2" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
@@ -617,6 +746,7 @@ table.recs tbody tr:last-child td{border-bottom:0}
     <div class="settings-row"><div><b>مجلد الصور والمرفقات</b><span class="hint">يُنسخ مع النسخة الاحتياطية</span></div><code>C:\ZilksArchive\files\</code></div>
     <div class="settings-row"><div><b>نسخة احتياطية تلقائية</b><span class="hint">عند إغلاق البرنامج — يوميًا</span></div><label class="switch"><input type="checkbox" id="set-autobackup" checked><i></i></label></div>
     <div class="settings-row"><div><b>المستخدم الحالي</b><span class="hint">صلاحية كاملة على الأرشيف</span></div><span class="chip-soft">مدير النظام</span></div>
+    <div class="settings-row" style="align-items:flex-start;flex-direction:column;gap:7px"><div><b>المستخدمون والصلاحيات</b><span class="hint">مدير النظام: كل الصفحات والحذف والإعدادات · موظف الأرشيف: إضافة وعرض فقط</span></div><div id="users-list" style="width:100%"></div></div>
     <div class="settings-row"><div><b>بيانات العرض</b><span class="hint">مستندات جاهزة لعرض النظام على عميل — لا تُحفظ</span></div><button class="btn btn-sm" id="set-demo">تحميل بيانات عرض</button></div>
     <div class="settings-row danger"><div><b>تفريغ الأرشيف</b><span class="hint">حذف كل المستندات والملفات من هذا الجهاز</span></div><button class="btn btn-sm btn-danger" id="set-wipe">تفريغ</button></div>
   </div>
@@ -694,6 +824,8 @@ var DEFAULT_CATS = [
 var state = {
   records: [],
   cats: DEFAULT_CATS.slice(),
+  users: [],
+  user: null,
   settings: { autobackup: true },
   view: 'list',
   openId: null,
@@ -765,7 +897,7 @@ function svg(name, size, cls) {
 function save() {
   try {
     var persist = state.records.filter(function (r) { return !r.demo; });
-    var payload = { records: persist, cats: state.cats, settings: state.settings, savedAt: new Date().toISOString() };
+    var payload = { records: persist, cats: state.cats, settings: state.settings, users: state.users, savedAt: new Date().toISOString() };
     localStorage.setItem(STORE_KEY, JSON.stringify(payload));
     return true;
   } catch (e) {
@@ -781,6 +913,7 @@ function load() {
     if (d.records) state.records = d.records;
     if (d.cats && d.cats.length) state.cats = d.cats;
     if (d.settings) state.settings = Object.assign(state.settings, d.settings);
+    if (d.users && d.users.length) state.users = d.users;
   } catch (e) { /* ignore corrupt store */ }
 }
 
@@ -829,7 +962,9 @@ function askConfirm(title, text, okLabel, cb) {
 function renderSidebar() {
   var counts = {};
   state.records.forEach(function (r) { counts[r.cat] = (counts[r.cat] || 0) + 1; });
-  var html = '<button class="cat' + (state.filter.cat === 'all' ? ' active' : '') + '" data-cat="all">' +
+  var html = '<button class="cat' + (state.view === 'dash' ? ' active' : '') + '" data-nav="dash">' +
+    '<span class="ci">' + svg('report', 16) + '</span><span class="cn">لوحة المعلومات</span></button>';
+  html += '<button class="cat' + (state.filter.cat === 'all' && state.view !== 'dash' ? ' active' : '') + '" data-cat="all">' +
     '<span class="ci">' + svg('all', 16) + '</span><span class="cn">كل المستندات</span><span class="cc">' + state.records.length + '</span></button>';
   state.cats.forEach(function (c) {
     html += '<button class="cat' + (state.filter.cat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' +
@@ -981,9 +1116,25 @@ function emptyArchive() {
 /* ---------------- view router ---------------- */
 function render() {
   if (state.view === 'detail' && recById(state.openId)) renderDetail();
+  else if (state.view === 'dash') renderDashboard();
   else { state.view = 'list'; state.openId = null; renderList(); }
   renderSidebar();
   renderStatus();
+  renderUserChip();
+  applyPerms();
+}
+
+function applyPerms() {
+  var lockable = $$('[data-act="wipe"],[data-act="restore"],[data-act="settings"]');
+  lockable.forEach(function (b) {
+    var ok = can('settings');
+    b.classList.toggle('role-lock', !ok);
+    b.title = ok ? '' : 'مدير النظام فقط';
+  });
+  var sbtn = $('#btn-settings');
+  if (sbtn) sbtn.classList.toggle('role-lock', !can('settings'));
+  var del = $('[data-act="del"]');
+  if (del && !can('delete')) { del.classList.add('role-lock'); del.title = 'الحذف لمدير النظام فقط'; }
 }
 
 /* ---------------- menu behaviour ---------------- */
@@ -1500,11 +1651,14 @@ function openFile(rec, fileId) {
 
 /* ---------------- settings / demo / backup ---------------- */
 function openSettings() {
+  if (!guard('settings', 'الإعدادات متاحة لمدير النظام فقط')) return;
   $('#set-autobackup').checked = !!state.settings.autobackup;
+  renderUsersList();
   openModal('modal-settings');
 }
 
 function confirmWipe() {
+  if (!guard('settings', 'تفريغ الأرشيف متاح لمدير النظام فقط')) return;
   var n = state.records.length;
   askConfirm('تفريغ الأرشيف', 'سيتم حذف ' + n + ' مستند وكل الملفات المرفقة من هذا الجهاز نهائيًا. يُفضّل أخذ نسخة احتياطية أولًا.', 'حذف الكل', function () {
     state.records = []; state.demo = false; state.view = 'list'; state.openId = null;
@@ -1528,6 +1682,7 @@ function backup() {
 }
 
 function restoreFile(file) {
+  if (!guard('settings', 'استعادة النسخ الاحتياطية متاحة لمدير النظام فقط')) return;
   var fr = new FileReader();
   fr.onload = function () {
     try {
@@ -1578,14 +1733,16 @@ function loadDemo() {
   var demo = demoSet();
   state.records = demo.concat(state.records);
   state.demo = true;
-  state.view = 'list'; state.openId = null;
+  if (state.view === 'detail') state.view = 'list';
+  state.openId = null;
   render();
   toast('تم تحميل ' + demo.length + ' مستند للعرض — لا تُحفظ على الجهاز', 'ok', 3800);
 }
 function clearDemo() {
   state.records = state.records.filter(function (r) { return !r.demo; });
   state.demo = false;
-  state.view = 'list'; state.openId = null;
+  if (state.view === 'detail') state.view = 'list';
+  state.openId = null;
   render();
   toast('تم إزالة بيانات العرض', 'ok');
 }
@@ -1593,6 +1750,8 @@ function clearDemo() {
 /* ---------------- init & events ---------------- */
 function init() {
   load();
+  authInit();
+  dashInit();
 
   $('#search').addEventListener('input', function (e) {
     state.filter.q = e.target.value;
@@ -1651,6 +1810,7 @@ function init() {
     var delf = e.target.closest('[data-delfile]');
     if (delf) {
       e.stopPropagation();
+      if (!guard('delete', 'حذف الملفات متاح لمدير النظام فقط')) return;
       var rec = recById(state.openId);
       var fid = delf.getAttribute('data-delfile');
       askConfirm('حذف الملف', 'سيتم حذف الملف من المستند نهائيًا.', 'حذف', function () {
@@ -1671,6 +1831,7 @@ function init() {
       else if (a === 'scan-rec') openScanner(r.id);
       else if (a === 'print') window.print();
       else if (a === 'del') {
+        if (!guard('delete', 'حذف المستندات متاح لمدير النظام فقط')) return;
         askConfirm('حذف المستند', 'سيتم حذف «' + r.name + '» وكل ملفاته نهائيًا.', 'حذف', function () {
           state.records = state.records.filter(function (x) { return x.id !== r.id; });
           state.view = 'list'; state.openId = null;
@@ -1812,6 +1973,7 @@ function init() {
     if (!e.target.closest('.dropzone')) e.preventDefault();
   });
 
+  if (restoreSession()) { state.view = 'dash'; } else { state.view = 'list'; showLogin(); }
   render();
   tickClock(); setInterval(tickClock, 20000);
 }
@@ -1833,12 +1995,253 @@ function minimizeWindow() {
 }
 
 function addCategory() {
+  if (!guard('settings', 'إضافة التصنيفات متاحة لمدير النظام فقط')) return;
   var name = prompt('اسم التصنيف الجديد:');
   if (!name || !name.trim()) return;
   var id = 'cat_' + Date.now().toString(36);
   state.cats.push({ id: id, name: name.trim(), ic: 'folder' });
   save(); render();
   toast('تمت إضافة التصنيف', 'ok');
+}
+
+
+/* =========================================================
+   Zilks Archive — users, login, permissions
+   ========================================================= */
+
+var DEFAULT_USERS = [
+  { id: 'u-manager', name: 'أحمد سمير', username: 'manager', pass: '1234', role: 'manager' },
+  { id: 'u-clerk', name: 'سارة عبد الله', username: 'clerk', pass: '1234', role: 'clerk' }
+];
+var ROLE_LABEL = { manager: 'مدير النظام', clerk: 'موظف أرشيف' };
+
+function hashPass(s) {
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return 'h' + h.toString(36) + '-' + s.length;
+}
+
+function seedUsers() {
+  if (!state.users || !state.users.length) {
+    state.users = DEFAULT_USERS.map(function (u) {
+      return { id: u.id, name: u.name, username: u.username, phash: hashPass(u.pass), role: u.role, active: true };
+    });
+    save();
+  }
+}
+
+function userById(id) {
+  for (var i = 0; i < state.users.length; i++) if (state.users[i].id === id) return state.users[i];
+  return null;
+}
+
+function can(perm) {
+  var u = state.user;
+  if (!u) return false;
+  if (u.role === 'manager') return true;
+  return perm === 'view' || perm === 'add';
+}
+function guard(perm, msg) {
+  if (can(perm)) return true;
+  toast(msg || 'ليس لديك صلاحية لهذا الإجراء — راجع مدير النظام', 'err', 3600);
+  return false;
+}
+
+/* ---------- login screen ---------- */
+function showLogin() {
+  var box = $('#login');
+  box.hidden = false;
+  $('#login-user').value = '';
+  $('#login-pass').value = '';
+  $('#login-err').hidden = true;
+  $('#login-demo').innerHTML = state.users.filter(function (u) { return u.active; }).map(function (u) {
+    return '<button type="button" data-demo-user="' + u.username + '" data-demo-pass="' + u.id + '">' +
+      '<span class="who">' + esc(u.name) + ' — ' + ROLE_LABEL[u.role] + '</span>' +
+      '<span class="cr">' + esc(u.username) + '</span></button>';
+  }).join('');
+  setTimeout(function () { $('#login-user').focus(); }, 80);
+}
+
+function doLogin() {
+  var un = $('#login-user').value.trim();
+  var pw = $('#login-pass').value;
+  var u = null;
+  for (var i = 0; i < state.users.length; i++) {
+    if (state.users[i].username.toLowerCase() === un.toLowerCase() && state.users[i].active) u = state.users[i];
+  }
+  if (!u || u.phash !== hashPass(pw)) {
+    $('#login-err').hidden = false;
+    $('#login-err').textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+    return;
+  }
+  state.user = { id: u.id, name: u.name, role: u.role, username: u.username };
+  try { sessionStorage.setItem('zilks_user', u.id); } catch (e) { }
+  $('#login').hidden = true;
+  state.view = 'dash';
+  render();
+  toast('مرحبًا ' + u.name + ' — ' + ROLE_LABEL[u.role], 'ok', 3000);
+}
+
+function doLogout() {
+  state.user = null;
+  try { sessionStorage.removeItem('zilks_user'); } catch (e) { }
+  state.view = 'list'; state.openId = null;
+  showLogin();
+}
+
+function restoreSession() {
+  var id = null;
+  try { id = sessionStorage.getItem('zilks_user'); } catch (e) { }
+  if (!id) return false;
+  var u = userById(id);
+  if (!u || !u.active) return false;
+  state.user = { id: u.id, name: u.name, role: u.role, username: u.username };
+  return true;
+}
+
+function renderUserChip() {
+  var box = $('#tb-user');
+  if (!box) return;
+  if (!state.user) { box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="un">' + esc(state.user.name) + '</span>' +
+    '<span class="role ' + state.user.role + '">' + ROLE_LABEL[state.user.role] + '</span>' +
+    '<button id="btn-logout" title="تسجيل الخروج">' +
+    '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6V4H4v12h8v-2M9 10h9m0 0-3-3m3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button>';
+  $('#btn-logout').addEventListener('click', function () {
+    askConfirm('تسجيل الخروج', 'سيتم إغلاق الجلسة الحالية. البيانات محفوظة على الجهاز.', 'خروج', function () {
+      closeModal('modal-confirm'); doLogout();
+    });
+  });
+}
+
+function authInit() {
+  seedUsers();
+  $('#login-form').addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+  $('#login-demo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-demo-user]');
+    if (!b) return;
+    $('#login-user').value = b.getAttribute('data-demo-user');
+    $('#login-pass').value = '1234';
+    doLogin();
+  });
+}
+
+function renderUsersList() {
+  var box = $('#users-list');
+  if (!box) return;
+  box.innerHTML = state.users.map(function (u) {
+    return '<div class="user-row"><div class="av">' + esc(u.name.slice(0, 1)) + '</div>' +
+      '<div class="uinfo"><b>' + esc(u.name) + '</b><span>' + esc(u.username) + '</span></div>' +
+      '<span class="rtag ' + u.role + '">' + ROLE_LABEL[u.role] + '</span></div>';
+  }).join('');
+}
+
+/* =========================================================
+   Zilks Archive — dashboard
+   ========================================================= */
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  var d = new Date(iso), now = new Date();
+  var m = Math.round((now - d) / 60000);
+  if (m < 1) return 'الآن';
+  if (m < 60) return 'قبل ' + m + ' دقيقة';
+  var h = Math.round(m / 60);
+  if (h < 24) return 'قبل ' + h + ' ساعة';
+  var dd = Math.round(h / 24);
+  if (dd < 30) return 'قبل ' + dd + ' يوم';
+  return fmtDate(iso.slice(0, 10));
+}
+
+function renderDashboard() {
+  var recs = state.records;
+  var nFiles = allFiles();
+  var used = bytesUsed();
+  var counts = {};
+  recs.forEach(function (r) { counts[r.cat] = (counts[r.cat] || 0) + 1; });
+  var usedCats = Object.keys(counts).length;
+
+  var kpis = '<div class="kpis">' +
+    kpi('file', recs.length, 'إجمالي المستندات', 'ok') +
+    kpi('folder', nFiles, 'إجمالي الملفات', 'g') +
+    kpi('report', fmtSize(used), 'المساحة المستخدمة', 'p') +
+    kpi('all', usedCats, 'تصنيفات مستخدمة', 'o') +
+    '</div>';
+
+  var maxC = 1;
+  state.cats.forEach(function (c) { maxC = Math.max(maxC, counts[c.id] || 0); });
+  var bars = state.cats.map(function (c) {
+    var n = counts[c.id] || 0;
+    return '<div class="bar-row"><span class="bn">' + esc(c.name) + '</span>' +
+      '<span class="bt"><i style="width:' + Math.round(n / maxC * 100) + '%"></i></span>' +
+      '<span class="bc">' + n + '</span></div>';
+  }).join('');
+
+  var recent = recs.slice().sort(function (a, b) {
+    return (b.createdAt || '') < (a.createdAt || '') ? -1 : 1;
+  }).slice(0, 6);
+
+  var recentHtml = recent.length ? recent.map(function (r) {
+    var t = thumbOf(r);
+    return '<div class="recent-item" data-open="' + r.id + '">' +
+      '<div class="ric">' + (t ? '<img src="' + t + '" alt="">' : svg(catById(r.cat) ? catById(r.cat).ic : 'file', 15)) + '</div>' +
+      '<div style="min-width:0"><div class="rt">' + esc(r.name) + '</div>' +
+      '<div class="rs">' + esc(catName(r.cat)) + ' · ' + esc(r.number || '') + '</div></div>' +
+      '<div class="rd">' + timeAgo(r.createdAt || (r.date + 'T09:00:00')) + '</div></div>';
+  }).join('') : '<div class="hint" style="padding:12px 0">لا يوجد نشاط بعد — أضف أول مستند ليظهر هنا.</div>';
+
+  var name = state.user ? state.user.name.split(' ')[0] : '';
+  $('#crumbs').innerHTML = '<b>لوحة المعلومات</b>';
+
+  $('#view').innerHTML = '<div class="dash">' +
+    '<div class="dash-hello"><div><h1>مرحبًا ' + esc(name) + '</h1>' +
+    '<div class="sub">' + new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) +
+    ' · ' + (state.user ? ROLE_LABEL[state.user.role] : '') + '</div></div>' +
+    '<div class="dash-search"><input id="dash-search" type="search" placeholder="ابحث بالاسم أو الرقم المرجعي…" autocomplete="off">' +
+    '<svg viewBox="0 0 20 20" width="15" height="15"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.2 13.2 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div>' +
+    kpis +
+    '<div class="dash-grid">' +
+    '<div class="panel"><div class="panel-h"><span>المستندات حسب التصنيف</span><span class="hint">' + recs.length + ' مستند</span></div>' +
+    '<div class="panel-b"><div class="bars">' + bars + '</div>' +
+    '<div class="dash-acts" style="margin-top:14px"><button class="btn btn-sm" id="dash-golist">عرض كل المستندات</button>' +
+    '<button class="btn btn-sm btn-primary" id="dash-new">+ مستند جديد</button>' +
+    '<button class="btn btn-sm" id="dash-scan">مسح ضوئي</button></div></div></div>' +
+    '<div class="panel"><div class="panel-h"><span>أُضيف حديثًا</span><span class="hint">آخر 6</span></div>' +
+    '<div class="panel-b" style="padding-top:2px"><div class="recent">' + recentHtml + '</div></div></div>' +
+    '</div></div>';
+
+  var s = $('#dash-search');
+  if (s) {
+    s.addEventListener('input', function () {
+      state.filter.q = s.value;
+      $('#search').value = s.value;
+      $('#search-clear').classList.toggle('show', !!s.value);
+      state.view = 'list'; state.openId = null;
+      renderList();
+      var ns = $('#search'); if (ns) { ns.focus(); ns.setSelectionRange(ns.value.length, ns.value.length); }
+    });
+  }
+}
+
+function kpi(icon, num, lbl, tone) {
+  return '<div class="kpi"><div class="ic ' + (tone || '') + '">' + svg(icon, 19) + '</div>' +
+    '<div><div class="num">' + esc(String(num)) + '</div><div class="lbl">' + esc(lbl) + '</div></div></div>';
+}
+
+function dashInit() {
+  $('#cat-list').addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-nav]');
+    if (!nav) return;
+    var v = nav.getAttribute('data-nav');
+    if (v === 'dash') { state.view = 'dash'; state.openId = null; render(); }
+    if (v === 'list') { state.view = 'list'; state.filter.cat = 'all'; state.openId = null; render(); }
+  });
+  $('#view').addEventListener('click', function (e) {
+    if (e.target.closest('#dash-golist')) { state.view = 'list'; state.openId = null; render(); return; }
+    if (e.target.closest('#dash-new')) { openRecordForm(null); return; }
+    if (e.target.closest('#dash-scan')) { openScanner(); return; }
+  });
 }
 
 init();
