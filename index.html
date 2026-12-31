@@ -528,6 +528,10 @@ table.recs tbody tr:last-child td{border-bottom:0}
   .tb-user .un{display:none}
   .login-card{width:100%}
 }
+
+.snip{margin-top:4px;font-size:11.5px;color:#5d6b7b;background:#fffbe8;border:1px solid #f2e6b8;border-radius:6px;padding:2px 7px;display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snip svg{color:#b4690e;flex:0 0 11px}
+mark{background:#ffe27a;color:#4a3b00;padding:0 2px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -1009,8 +1013,10 @@ function filtered() {
     if (f.cat !== 'all' && r.cat !== f.cat) return false;
     if (f.tag && (r.tags || []).indexOf(f.tag) === -1) return false;
     if (!q) return true;
-    var hay = [r.name, r.number, (r.tags || []).join(' '), r.notes || '', catName(r.cat)].join(' ').toLowerCase();
-    return hay.indexOf(q) !== -1;
+    var idx = recIndex(r);
+    if (idx.indexOf(q) !== -1) return true;
+    var qc = q.replace(/\s+/g, '');
+    return !!qc && r._idxC && r._idxC.indexOf(qc) !== -1;
   });
   var dir = f.dir === 'asc' ? 1 : -1;
   out.sort(function (a, b) {
@@ -1086,7 +1092,8 @@ function rowHtml(r) {
   return '<tr data-open="' + r.id + '">' +
     '<td data-l="name"><div class="rec-name"><div class="rec-thumb">' + thumb + '</div>' +
     '<div style="min-width:0"><div class="t">' + esc(r.name) + '</div>' +
-    '<div class="s">' + (r.notes ? esc(r.notes.slice(0, 70)) : esc((r.tags || []).join(' · ')) || '&nbsp;') + '</div></div></div></td>' +
+    '<div class="s">' + (r.notes ? esc(r.notes.slice(0, 70)) : esc((r.tags || []).join(' · ')) || '&nbsp;') + '</div>' +
+    (state.filter.q ? snipHtml(textHit(r, state.filter.q)) : '') + '</div></div></td>' +
     '<td data-l="num"><span class="mono">' + esc(r.number || '—') + '</span></td>' +
     '<td data-l="date"><span class="datecell">' + fmtDate(r.date) + '</span></td>' +
     '<td data-l="cat"><span class="pill">' + esc(catName(r.cat)) + '</span></td>' +
@@ -1228,7 +1235,7 @@ function renderDetail() {
     return '<div class="file" data-file="' + f.id + '">' +
       '<button class="del" data-delfile="' + f.id + '" title="حذف الملف">×</button>' +
       '<div class="thumb">' + (th ? '<img src="' + th + '" alt="">' : svg(ico, 26)) + '</div>' +
-      '<div class="fname">' + esc(f.name) + '</div><div class="fsize">' + fmtSize(f.size) + '</div></div>';
+      '<div class="fname">' + esc(f.name) + '</div><div class="fsize">' + fmtSize(f.size) + (f.text ? ' · <b style="color:#1c6b4c">نص ' + f.text.length + ' حرف</b>' : '') + '</div></div>';
   }).join('') + '</div>' : '';
 
   var right = '<div class="panel"><div class="panel-h"><span>الملفات والمرفقات</span>' +
@@ -1274,6 +1281,15 @@ function addFilesToRecord(r, fileList) {
 function processFile(file) {
   return new Promise(function (resolve) {
     var base = { id: uid('f'), name: file.name, type: file.type || '', size: file.size };
+    var done = false;
+    function finish() {
+      if (done) return; done = true;
+      var t0 = Date.now();
+      extractText(file).then(function (t) {
+        if (t && t.trim().length > 1) base.text = t.replace(/\s+/g, ' ').trim().slice(0, 40000);
+        resolve(base);
+      }).catch(function () { resolve(base); });
+    }
     if (file.type && file.type.indexOf('image/') === 0) {
       var url = URL.createObjectURL(file);
       var img = new Image();
@@ -1290,20 +1306,20 @@ function processFile(file) {
           base.thumb = t.toDataURL('image/jpeg', 0.7);
         } catch (e) { /* keep metadata only */ }
         URL.revokeObjectURL(url);
-        resolve(base);
+        finish();
       };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(base); };
+      img.onerror = function () { URL.revokeObjectURL(url); finish(); };
       img.src = url;
       return;
     }
     if (file.size <= 1600000) {
       var fr = new FileReader();
-      fr.onload = function () { base.dataUrl = fr.result; resolve(base); };
-      fr.onerror = function () { resolve(base); };
+      fr.onload = function () { base.dataUrl = fr.result; finish(); };
+      fr.onerror = function () { finish(); };
       fr.readAsDataURL(file);
       return;
     }
-    resolve(base);
+    finish();
   });
 }
 
@@ -1623,7 +1639,11 @@ function makeScanPage(kind, pageNo) {
 
   return {
     thumb: thumb,
-    file: { id: uid('f'), name: 'scan-' + ref + '-p' + pageNo + '.jpg', type: 'image/jpeg', size: Math.round(dataUrl.length * 0.75), dataUrl: dataUrl, thumb: thumb, scanned: true }
+    file: {
+      id: uid('f'), name: 'scan-' + ref + '-p' + pageNo + '.jpg', type: 'image/jpeg',
+      size: Math.round(dataUrl.length * 0.75), dataUrl: dataUrl, thumb: thumb, scanned: true,
+      text: (head + ' — شركة النيل للتكييفات والتوريدات. ' + lines.join(' ')).slice(0, 8000)
+    }
   };
 }
 
@@ -2004,6 +2024,279 @@ function addCategory() {
   toast('تمت إضافة التصنيف', 'ok');
 }
 
+
+/* =========================================================
+   Zilks Archive — text extraction + search inside files
+   ========================================================= */
+
+function bytesToStr(u8) {
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < u8.length; i += CH) {
+    s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  }
+  return s;
+}
+
+function utf8(u8) {
+  try { return new TextDecoder('utf-8').decode(u8); } catch (e) { return bytesToStr(u8); }
+}
+
+function inflateBytes(u8, raw) {
+  if (typeof DecompressionStream === 'undefined' || !u8 || !u8.length) return Promise.resolve(new Uint8Array(0));
+  try {
+    var ds = new DecompressionStream(raw ? 'deflate-raw' : 'deflate');
+    var stream = new Blob([u8]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); })
+      .catch(function () { return new Uint8Array(0); });
+  } catch (e) { return Promise.resolve(new Uint8Array(0)); }
+}
+
+/* ---- zip (docx / xlsx / pptx) ---- */
+function unzipEntry(buf, namePart) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return Promise.resolve(null);
+  var count = dv.getUint16(eocd + 10, true);
+  var off = dv.getUint32(eocd + 16, true);
+  for (var k = 0; k < count; k++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    var method = dv.getUint16(off + 10, true);
+    var csize = dv.getUint32(off + 20, true);
+    var nlen = dv.getUint16(off + 28, true);
+    var elen = dv.getUint16(off + 30, true);
+    var clen = dv.getUint16(off + 32, true);
+    var lho = dv.getUint32(off + 42, true);
+    var fname = bytesToStr(u8.subarray(off + 46, off + 46 + nlen));
+    off += 46 + nlen + elen + clen;
+    if (fname.indexOf(namePart) === -1) continue;
+    var lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
+    var start = lho + 30 + lnlen + lelen;
+    var data = u8.subarray(start, start + csize);
+    if (method === 0) return Promise.resolve(data);
+    return inflateBytes(data, true);
+  }
+  return Promise.resolve(null);
+}
+
+function xmlToText(xml) {
+  var s = xml
+    .replace(/<w:p[ >]/g, '\n<w:p ')
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<a:p>/g, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); })
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{2,}/g, '\n');
+  return s.trim();
+}
+
+/* ---- pdf ---- */
+function pdfText(u8) {
+  var s = bytesToStr(u8);
+  var chunks = [], m;
+  var re = /stream\r?\n/g;
+  while ((m = re.exec(s))) {
+    var start = m.index + m[0].length;
+    var end = s.indexOf('endstream', start);
+    if (end < 0) break;
+    var dictStart = s.lastIndexOf('<<', m.index);
+    var dict = s.slice(Math.max(0, dictStart), m.index);
+    var lm = dict.match(/\/Length\s+(\d+)/);
+    var stop = end;
+    if (lm) { var cand = start + parseInt(lm[1], 10); if (cand <= end) stop = cand; }
+    else { while (stop > start && (u8[stop - 1] === 10 || u8[stop - 1] === 13)) stop--; }
+    var raw = u8.subarray(start, stop);
+    if (/\/FlateDecode/.test(dict)) chunks.push(inflateBytes(raw, false));
+    else chunks.push(Promise.resolve(raw));
+    re.lastIndex = end + 9;
+  }
+  return Promise.all(chunks).then(function (list) {
+    var parts = [], cmap = {};
+    list.forEach(function (b) {
+      if (!b || !b.length) return;
+      var c = bytesToStr(b);
+      if (c.indexOf('beginbfchar') >= 0 || c.indexOf('beginbfrange') >= 0) collectCmap(c, cmap);
+      parts.push(c);
+    });
+    var out = [];
+    parts.forEach(function (c) {
+      if (c.indexOf('Tj') >= 0 || c.indexOf('TJ') >= 0) out.push(decodeContent(c, cmap));
+    });
+    var fixed = out.map(function (line) {
+      var ar = (line.match(/[\u0600-\u06FF]/g) || []).length;
+      var la = (line.match(/[A-Za-z]/g) || []).length;
+      var t = (ar > 0 && ar >= la) ? line.split('').reverse().join('') : line;
+      try { t = t.normalize('NFKC'); } catch (e) { }
+      return t;
+    });
+    return fixed.join('\n').replace(/\n{2,}/g, '\n').replace(/[ \t]{2,}/g, ' ').trim();
+  });
+}
+
+function collectCmap(s, cmap) {
+  var m, mm;
+  var reChar = /beginbfchar([\s\S]{0,40000}?)endbfchar/g;
+  while ((m = reChar.exec(s))) {
+    var rc = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    while ((mm = rc.exec(m[1]))) {
+      var dst = mm[2];
+      var str = '';
+      for (var i = 0; i + 3 < dst.length + 1 && i + 4 <= dst.length; i += 4) str += String.fromCharCode(parseInt(dst.substr(i, 4), 16));
+      cmap[parseInt(mm[1], 16)] = str;
+    }
+  }
+  var reRange = /beginbfrange([\s\S]{0,40000}?)endbfrange/g;
+  while ((m = reRange.exec(s))) {
+    var rr = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    while ((mm = rr.exec(m[1]))) {
+      var a = parseInt(mm[1], 16), b = parseInt(mm[2], 16), c = parseInt(mm[3], 16);
+      for (var k = a; k <= b && k - a < 3000; k++) cmap[k] = String.fromCharCode(c + k - a);
+    }
+  }
+}
+
+function decodeContent(c, cmap) {
+  var out = [];
+  var re = /\[((?:[^\[\]\\]|\\.)*)\]\s*TJ|\(((?:\\.|[^\\()])*)\)\s*(?:Tj|'|")|<([0-9A-Fa-f\s]+)>\s*Tj/g;
+  var m;
+  while ((m = re.exec(c))) {
+    if (m[1] != null) {
+      var items = m[1].match(/\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]+>/g) || [];
+      items.forEach(function (it) {
+        if (it.charAt(0) === '<') out.push(hexDecode(it.slice(1, -1), cmap));
+        else out.push(litDecode(it.slice(1, -1), cmap));
+      });
+    } else if (m[2] != null) {
+      out.push(litDecode(m[2], cmap));
+    } else if (m[3] != null) {
+      out.push(hexDecode(m[3], cmap));
+    }
+    if (/T\*|Td|TD/.test(c.slice(m.index + m[0].length, m.index + m[0].length + 30))) out.push('\n');
+  }
+  return out.join('').replace(/[ \t]{2,}/g, ' ');
+}
+
+function litDecode(str, cmap) {
+  var s = str.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (mm, g) {
+    if (g === 'n') return '\n'; if (g === 'r') return '\r'; if (g === 't') return '\t';
+    if (/^[0-7]+$/.test(g)) return String.fromCharCode(parseInt(g, 8));
+    return g;
+  });
+  var keys = Object.keys(cmap);
+  if (keys.length && s.length >= 2) {
+    var codes = [];
+    for (var i = 0; i + 1 < s.length; i += 2) codes.push((s.charCodeAt(i) << 8) | s.charCodeAt(i + 1));
+    var hits = codes.filter(function (c) { return cmap[c]; }).length;
+    if (hits >= Math.max(1, Math.floor(codes.length * 0.5))) {
+      return codes.map(function (c) { return cmap[c] || ''; }).join('');
+    }
+  }
+  return s;
+}
+
+function hexDecode(hex, cmap) {
+  var h = hex.replace(/\s+/g, '');
+  var codes = [];
+  for (var i = 0; i + 1 < h.length; i += 2) codes.push(parseInt(h.substr(i, 2), 16));
+  var two = [];
+  for (var j = 0; j + 1 < codes.length; j += 2) two.push((codes[j] << 8) | codes[j + 1]);
+  var hits = two.filter(function (c) { return cmap[c]; }).length;
+  if (hits && hits >= Math.floor(two.length * 0.5)) return two.map(function (c) { return cmap[c] || ''; }).join('');
+  return codes.map(function (c) { return String.fromCharCode(c); }).join('');
+}
+
+/* ---- dispatch ---- */
+function extractText(file) {
+  var name = (file.name || '').toLowerCase();
+  var type = file.type || '';
+  var isText = /^text\//.test(type) || /\.(txt|csv|md|json|xml|html?|log|srt)$/.test(name);
+  var isDocx = /\.(docx|docm)$/.test(name);
+  var isXlsx = /\.(xlsx|xlsm)$/.test(name);
+  var isPdf = /\.pdf$/.test(name) || type === 'application/pdf';
+  if (!isText && !isDocx && !isXlsx && !isPdf) return Promise.resolve('');
+  if (file.size > 12 * 1024 * 1024) return Promise.resolve('');
+
+  if (isText) {
+    return file.text ? file.text().then(function (t) { return t.slice(0, 60000); })
+      : new Promise(function (res) {
+        var fr = new FileReader();
+        fr.onload = function () { res(String(fr.result).slice(0, 60000)); };
+        fr.onerror = function () { res(''); };
+        fr.readAsText(file);
+      });
+  }
+  return new Promise(function (res) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var buf = fr.result;
+      var p;
+      if (isDocx) p = unzipEntry(buf, 'word/document.xml').then(function (d) { return d ? xmlToText(utf8(d)) : ''; });
+      else if (isXlsx) p = unzipEntry(buf, 'xl/sharedStrings.xml').then(function (d) { return d ? xmlToText(utf8(d)) : ''; });
+      else p = pdfText(new Uint8Array(buf));
+      p.then(function (t) { res((t || '').slice(0, 60000)); }).catch(function () { res(''); });
+    };
+    fr.onerror = function () { res(''); };
+    fr.readAsArrayBuffer(file);
+  });
+}
+
+/* ---- search helpers ---- */
+function recIndex(r) {
+  var stamp = (r.updatedAt || '') + '|' + (r.files || []).length;
+  if (r._idx && r._idxStamp === stamp) return r._idx;
+  var parts = [r.name || '', r.number || '', (r.tags || []).join(' '), r.notes || '', catName(r.cat)];
+  (r.files || []).forEach(function (f) { if (f.text) parts.push(f.text); });
+  var joined = parts.join(' \n ').toLowerCase();
+  try { joined = joined.normalize('NFKC'); } catch (e) { }
+  r._idx = joined;
+  r._idxC = joined.replace(/\s+/g, '');
+  r._idxStamp = stamp;
+  return r._idx;
+}
+
+function textHit(r, q) {
+  if (!q) return null;
+  var low = q.toLowerCase();
+  try { low = low.normalize('NFKC'); } catch (e) { }
+  var fs = r.files || [];
+  for (var i = 0; i < fs.length; i++) {
+    var t = fs[i].text;
+    if (!t) continue;
+    var tl = t.toLowerCase();
+    try { tl = tl.normalize('NFKC'); } catch (e) { }
+    var at = tl.indexOf(low);
+    if (at === -1) {
+      var compact = tl.replace(/\s+/g, '');
+      var qc = low.replace(/\s+/g, '');
+      var cAt = compact.indexOf(qc);
+      if (cAt === -1) continue;
+      var cf = Math.max(0, cAt - 40), ct = Math.min(compact.length, cAt + qc.length + 55);
+      return {
+        file: fs[i].name,
+        snippet: (cf > 0 ? '…' : '') + compact.slice(cf, cAt) + '§' + compact.slice(cAt, cAt + qc.length) + '§' +
+          compact.slice(cAt + qc.length, ct) + (ct < compact.length ? '…' : '')
+      };
+    }
+    if (at === -1) continue;
+    var from = Math.max(0, at - 45), to = Math.min(t.length, at + q.length + 55);
+    return {
+      file: fs[i].name,
+      snippet: (from > 0 ? '…' : '') + t.slice(from, at) + '§' + t.slice(at, at + q.length) + '§' + t.slice(at + q.length, to).replace(/\s+/g, ' ') + (to < t.length ? '…' : '')
+    };
+  }
+  return null;
+}
+
+function snipHtml(hit) {
+  if (!hit) return '';
+  var parts = hit.snippet.split('§');
+  var html = esc(parts[0]) + '<mark>' + esc(parts[1] || '') + '</mark>' + esc(parts[2] || '');
+  return '<div class="snip" title="' + esc(hit.file) + '">' + svg('file', 11) + ' ' + html + '</div>';
+}
 
 /* =========================================================
    Zilks Archive — users, login, permissions
